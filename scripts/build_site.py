@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Digest/*.md（と Weekly/*.md）から GitHub Pages 用の静的サイトを _site/ に生成する。
 
+ページ：
+    index.html            入口（月別・話題別への入口と、最近 7 日の Digest）
+    YYYY-MM-DD.html       日ごとの Digest
+    month-YYYY-MM.html    月ごとの記事一覧（話題・👍 で絞り込める）
+    topic-<code>.html     話題ごとの記事一覧（話題は候補ログの topic / topic2）
+
 使い方:
     python3 scripts/build_site.py                 # リポジトリ直下の Digest/ Weekly/ -> _site/
     python3 scripts/build_site.py --root DIR --out OUT
@@ -13,15 +19,22 @@ import argparse
 import datetime as dt
 import hashlib
 import html
+import json
 import re
 import shutil
 import sys
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlparse
 
+sys.dont_write_bytecode = True  # scripts/__pycache__ を書き換えない
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_wiki import TOPICS  # noqa: E402  話題コード → 表示名（wiki のトピックノート名と同じ）
+
 SITE_TITLE = "Tech Digest"
 WEEKDAYS = "月火水木金土日"
+RECENT_DAYS = 7  # 入口に並べる日数。それより前は月別ページから辿る
 
 # ---------------------------------------------------------------------------
 # inline markdown
@@ -214,6 +227,16 @@ class Item:
     down: bool = False
     explore: bool = False
     extra: list[str] = field(default_factory=list)
+    topic: str = ""   # 候補ログの topic（話題コード）
+    topic2: str = ""  # 候補ログの topic2
+
+    @property
+    def topics(self) -> list[str]:
+        out: list[str] = []
+        for t in (self.topic, self.topic2):
+            if t and t not in out:
+                out.append(t)
+        return out
 
     @property
     def domain(self) -> str:
@@ -325,6 +348,22 @@ def parse_item(rank: int, title: str, lines: list[str], explore: bool) -> Item:
     return item
 
 
+def load_topics(cand_dir: Path, date: dt.date) -> dict[int, tuple[str, str]]:
+    """候補ログから {Digest 番号: (topic, topic2)} を返す。ログがなければ空。"""
+    path = cand_dir / f"{date.isoformat()}.jsonl"
+    out: dict[int, tuple[str, str]] = {}
+    if not path.exists():
+        return out
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            row = json.loads(line)
+            rank = int(row["rank"])
+        except (ValueError, KeyError, TypeError):
+            continue
+        out.setdefault(rank, (row.get("topic") or "", row.get("topic2") or ""))
+    return out
+
+
 def parse_digest(path: Path, date: dt.date) -> Digest:
     text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
     meta, body = parse_frontmatter(text)
@@ -378,6 +417,31 @@ def fmt_date(d: dt.date) -> str:
     return f"{d.year}年{d.month}月{d.day}日（{WEEKDAYS[d.weekday()]}）"
 
 
+def fmt_md(d: dt.date) -> str:
+    return f"{d.month}月{d.day}日（{WEEKDAYS[d.weekday()]}）"
+
+
+def month_key(d: dt.date) -> str:
+    return f"{d.year:04d}-{d.month:02d}"
+
+
+def month_label(key: str) -> str:
+    y, m = key.split("-")
+    return f"{int(y)}年{int(m)}月"
+
+
+def month_file(key: str) -> str:
+    return f"month-{key}.html"
+
+
+def topic_label(code: str) -> str:
+    return TOPICS.get(code, code)
+
+
+def topic_file(code: str) -> str:
+    return "topic-" + re.sub(r"[^A-Za-z0-9_-]", "_", code) + ".html"
+
+
 def hue_of(s: str) -> int:
     return int(hashlib.md5((s or "x").encode()).hexdigest()[:4], 16) % 360
 
@@ -425,7 +489,7 @@ def render_item(it: Item) -> str:
     if it.links:
         chips = "".join(ext_link(u, esc(t), "chip") for t, u in it.links)
         foot.append(f'<div class="chips">{chips}</div>')
-    meta = []
+    meta = [f'<a class="tag" href="{esc(topic_file(t))}">{esc(topic_label(t))}</a>' for t in it.topics]
     if it.score is not None:
         meta.append(f'<span class="score"><b>{it.score}</b>点</span>')
     if it.reason:
@@ -444,8 +508,10 @@ def render_item(it: Item) -> str:
     return "\n".join(p)
 
 
-def page(title: str, body: str, description: str = "", digest_path: str = "") -> str:
+def page(title: str, body: str, description: str = "", digest_path: str = "", browse: bool = False) -> str:
     vote = (f'<script src="vote.js" data-digest="{esc(digest_path)}" defer></script>' if digest_path else "")
+    if browse:
+        vote += '<script src="browse.js" defer></script>'
     return f"""<!doctype html>
 <html lang="ja">
 <head>
@@ -464,6 +530,7 @@ def page(title: str, body: str, description: str = "", digest_path: str = "") ->
 <body>
 <header class="site-header"><div class="wrap">
 <a class="brand" href="index.html">{SITE_TITLE}<span>毎朝のテックニュース</span></a>
+<nav class="site-nav" aria-label="一覧"><a href="index.html#months">月別</a><a href="index.html#topics">話題別</a></nav>
 </div></header>
 <main class="wrap">
 {body}
@@ -491,7 +558,8 @@ def render_day(d: Digest, prev: Digest | None, nxt: Digest | None) -> str:
     if d.meta.get("selected"):
         stats.append(f"選定 {esc(d.meta['selected'])} 件")
     b.append('<section class="hero">'
-             f'<p class="eyebrow">{esc(d.date.isoformat())}</p>'
+             f'<p class="eyebrow"><a href="{month_file(month_key(d.date))}">{esc(month_label(month_key(d.date)))}</a>'
+             f' · {esc(d.date.isoformat())}</p>'
              f'<h1>{esc(fmt_date(d.date))}</h1>'
              + (f'<p class="stats">{" · ".join(stats)}</p>' if stats else "")
              + "</section>")
@@ -525,34 +593,160 @@ def render_day(d: Digest, prev: Digest | None, nxt: Digest | None) -> str:
     return page(f"{d.date.isoformat()} | {SITE_TITLE}", "\n".join(b), heads, f"Digest/{d.date.isoformat()}.md")
 
 
-def render_index(digests: list[Digest], weeklies: list[tuple[str, str]]) -> str:
+def render_day_card(d: Digest, lead: bool = False) -> str:
+    first = d.items[0] if d.items else None
+    c = [f'<a class="day-card{" lead" if lead else ""}" href="{d.date.isoformat()}.html">']
+    c.append(media(first.image if first else None, first.domain if first else "", "media"))
+    c.append('<div class="day-body">')
+    c.append(f'<p class="eyebrow">{esc(d.date.isoformat())}</p><h2>{esc(fmt_date(d.date))}</h2>')
+    if d.items:
+        c.append('<ol class="heads">' + "".join(
+            f'<li><span class="rank">{it.rank:02d}</span>{esc(strip_inline(it.title))}</li>'
+            for it in d.items[:3]) + "</ol>")
+        more = len(d.items) - 3
+        if more > 0:
+            c.append(f'<p class="more">ほか {more} 件</p>')
+    else:
+        msg = strip_inline(" ".join(ln.strip() for ln in d.preamble)) or "記事なし"
+        c.append(f'<p class="more warn">{esc(msg[:120])}</p>')
+    c.append("</div></a>")
+    return "".join(c)
+
+
+def count_line(items: list[Item]) -> str:
+    return f"{len(items)} 件 · 👍 {sum(it.up for it in items)}"
+
+
+def topic_counts(items: list[Item]) -> list[tuple[str, int]]:
+    """話題ごとの件数（topic と topic2 の両方を数える）を多い順に。"""
+    c = Counter(t for it in items for t in it.topics)
+    return sorted(c.items(), key=lambda kv: (-kv[1], list(TOPICS).index(kv[0]) if kv[0] in TOPICS else 99))
+
+
+def render_row(d: Digest, it: Item, show_date: bool, skip_topic: str = "") -> str:
+    """一覧ページの 1 行。押すとその日の Digest のカードへ飛ぶ。skip_topic の話題タグは出さない（話題ページ用）。"""
+    meta = []
+    if show_date:
+        meta.append(f'<span class="row-date">{esc(f"{d.date.month}/{d.date.day}（{WEEKDAYS[d.date.weekday()]}）")}</span>')
+    meta.append(f'<span class="row-rank">#{it.rank:02d}</span>')
+    if it.explore:
+        meta.append('<span class="tag tag-explore">Explore</span>')
+    meta.extend(f'<span class="tag">{esc(topic_label(t))}</span>' for t in it.topics if t != skip_topic)
+    if it.up:
+        meta.append('<span class="vote" title="👍 済み">👍</span>')
+    if it.down:
+        meta.append('<span class="vote" title="👎 済み">👎</span>')
+    cls = "row row-down" if it.down and not it.up else "row"
+    return (f'<li class="{cls}" data-topics="{esc(" ".join(it.topics))}" data-up="{1 if it.up else 0}">'
+            f'<a class="row-link" href="{d.date.isoformat()}.html#item-{it.rank}">'
+            + media(it.image, it.domain, "thumb")
+            + '<div class="row-body">'
+            + f'<p class="row-meta">{"".join(meta)}</p>'
+            + f'<h3 class="row-title">{esc(strip_inline(it.title))}</h3>'
+            + (f'<p class="row-sum">{esc(strip_inline(it.summary))}</p>' if it.summary else "")
+            + "</div></a></li>")
+
+
+def render_group(head_html: str, rows: list[str]) -> str:
+    return (f'<section class="group"><h2 class="group-head">{head_html}'
+            f'<span class="group-count">{len(rows)} 件</span></h2>'
+            f'<ul class="rows">{"".join(rows)}</ul></section>')
+
+
+def filter_bar(counts: list[tuple[str, int]] | None) -> str:
+    """絞り込みのボタン列。browse.js が動いたときだけ表示する。"""
+    btns = ['<button type="button" class="chip" data-up aria-pressed="false">👍 だけ</button>']
+    for code, n in counts or []:
+        btns.append(f'<button type="button" class="chip" data-topic="{esc(code)}" aria-pressed="false">'
+                    f'{esc(topic_label(code))}<b>{n}</b></button>')
+    return ('<div class="filter-bar" hidden><div class="chips">' + "".join(btns) + "</div>"
+            '<p class="filter-status" role="status"></p></div>')
+
+
+def pager(prev: tuple[str, str] | None, nxt: tuple[str, str] | None) -> str:
+    """(href, label) で前後のページへのナビを作る。"""
+    left = (f'<a class="nav-prev" href="{esc(prev[0])}">← {esc(prev[1])}</a>' if prev
+            else '<span class="nav-prev disabled">←</span>')
+    right = (f'<a class="nav-next" href="{esc(nxt[0])}">{esc(nxt[1])} →</a>' if nxt
+             else '<span class="nav-next disabled">→</span>')
+    return f'<nav class="day-nav">{left}<a class="nav-home" href="index.html">一覧</a>{right}</nav>'
+
+
+def render_month(key: str, days: list[Digest], prev_key: str | None, next_key: str | None) -> str:
+    """月ページ。days は新しい順。"""
+    items = [it for d in days for it in d.items]
+    nav = pager((month_file(prev_key), month_label(prev_key)) if prev_key else None,
+                (month_file(next_key), month_label(next_key)) if next_key else None)
+    b = [nav,
+         '<section class="hero"><p class="eyebrow">Monthly</p>'
+         f'<h1>{esc(month_label(key))}</h1>'
+         f'<p class="stats">{len(days)} 日分 · {count_line(items)}</p></section>',
+         filter_bar(topic_counts(items))]
+    for d in days:
+        if not d.items:
+            continue
+        head = f'<a href="{d.date.isoformat()}.html">{esc(fmt_md(d.date))}</a>'
+        b.append(render_group(head, [render_row(d, it, False) for it in d.items]))
+    b.append(nav)
+    return page(f"{month_label(key)} | {SITE_TITLE}", "\n".join(b),
+                f"{month_label(key)}の記事一覧", browse=True)
+
+
+def render_topic(code: str, entries: list[tuple[Digest, Item]], all_counts: list[tuple[str, int]]) -> str:
+    """話題ページ。entries は新しい順。月ごとに区切る。"""
+    items = [it for _, it in entries]
+    b = ['<nav class="day-nav"><a class="nav-home" href="index.html#topics">← 話題の一覧</a></nav>',
+         '<section class="hero"><p class="eyebrow">Topic</p>'
+         f'<h1>{esc(topic_label(code))}</h1>'
+         f'<p class="stats">{count_line(items)}'
+         + (f" · {entries[-1][0].date.isoformat()} 〜 {entries[0][0].date.isoformat()}" if entries else "")
+         + "</p></section>",
+         filter_bar(None)]
+    groups: dict[str, list[str]] = {}
+    for d, it in entries:
+        groups.setdefault(month_key(d.date), []).append(render_row(d, it, True, code))
+    for key, rows in groups.items():
+        b.append(render_group(f'<a href="{month_file(key)}">{esc(month_label(key))}</a>', rows))
+    others = "".join(f'<a class="chip" href="{esc(topic_file(c))}">{esc(topic_label(c))}<b>{n}</b></a>'
+                     for c, n in all_counts if c != code)
+    if others:
+        b.append(f'<section class="browse"><h2>ほかの話題</h2><div class="chips">{others}</div></section>')
+    return page(f"{topic_label(code)} | {SITE_TITLE}", "\n".join(b),
+                f"話題「{topic_label(code)}」の記事一覧", browse=True)
+
+
+def render_index(digests: list[Digest], weeklies: list[tuple[str, str]],
+                 months: list[tuple[str, list[Digest]]], counts: list[tuple[str, int]]) -> str:
+    """入口。digests と months は新しい順。"""
+    items = [it for d in digests for it in d.items]
     b = ['<section class="hero"><p class="eyebrow">Daily archive</p><h1>テックニュースの毎朝ダイジェスト</h1>'
-         f'<p class="stats">{len(digests)} 日分</p></section>']
+         f'<p class="stats">{len(digests)} 日分 · {count_line(items)}</p></section>']
+    if months:
+        tiles = []
+        for key, days in months:
+            m_items = [it for d in days for it in d.items]
+            top = "・".join(topic_label(c) for c, _ in topic_counts(m_items)[:3])
+            tiles.append(f'<a class="month-card" href="{month_file(key)}">'
+                         f'<h3>{esc(month_label(key))}</h3>'
+                         f'<p>{len(days)} 日分 · {count_line(m_items)}</p>'
+                         + (f'<p class="month-top">{esc(top)}</p>' if top else "")
+                         + "</a>")
+        b.append(f'<section class="browse" id="months"><h2>月別</h2><div class="month-grid">{"".join(tiles)}</div></section>')
+    if counts:
+        chips = "".join(f'<a class="chip" href="{esc(topic_file(c))}">{esc(topic_label(c))}<b>{n}</b></a>'
+                        for c, n in counts)
+        b.append(f'<section class="browse" id="topics"><h2>話題別</h2><div class="chips">{chips}</div></section>')
     if weeklies:
         chips = "".join(f'<a class="chip" href="{esc(fn)}">{esc(name)}</a>' for name, fn in weeklies)
         b.append(f'<section class="weekly-list"><h2>Weekly</h2><div class="chips">{chips}</div></section>')
-    cards = []
-    for i, d in enumerate(digests):
-        first = d.items[0] if d.items else None
-        lead = " lead" if i == 0 else ""
-        c = [f'<a class="day-card{lead}" href="{d.date.isoformat()}.html">']
-        c.append(media(first.image if first else None, first.domain if first else "", "media"))
-        c.append('<div class="day-body">')
-        c.append(f'<p class="eyebrow">{esc(d.date.isoformat())}</p><h2>{esc(fmt_date(d.date))}</h2>')
-        if d.items:
-            c.append('<ol class="heads">' + "".join(
-                f'<li><span class="rank">{it.rank:02d}</span>{esc(strip_inline(it.title))}</li>'
-                for it in d.items[:3]) + "</ol>")
-            more = len(d.items) - 3
-            if more > 0:
-                c.append(f'<p class="more">ほか {more} 件</p>')
-        else:
-            msg = strip_inline(" ".join(ln.strip() for ln in d.preamble)) or "記事なし"
-            c.append(f'<p class="more warn">{esc(msg[:120])}</p>')
-        c.append("</div></a>")
-        cards.append("".join(c))
-    if cards:
-        b.append('<section class="day-grid">' + "\n".join(cards) + "</section>")
+    recent = digests[:RECENT_DAYS]
+    if recent:
+        cards = "\n".join(render_day_card(d, i == 0) for i, d in enumerate(recent))
+        b.append(f'<section class="recent"><h2>最近の Digest</h2><div class="day-grid">{cards}</div>')
+        if len(digests) > RECENT_DAYS:
+            older = month_key(digests[RECENT_DAYS].date)
+            b.append(f'<p class="more-link"><a href="{month_file(older)}">それより前の日は月別から →</a></p>')
+        b.append("</section>")
     else:
         b.append('<div class="notice"><p>まだダイジェストがありません。</p></div>')
     return page(SITE_TITLE, "\n".join(b), "毎朝のテックニュースダイジェスト")
@@ -613,7 +807,11 @@ def build(root: Path, out: Path) -> list[Digest]:
         except ValueError:
             print(f"skip (not YYYY-MM-DD): {p.name}", file=sys.stderr)
             continue
-        digests.append(parse_digest(p, date))
+        d = parse_digest(p, date)
+        topics = load_topics(root / "_system" / "news" / "candidates", date)
+        for it in d.items:
+            it.topic, it.topic2 = topics.get(it.rank, ("", ""))
+        digests.append(d)
     digests.sort(key=lambda d: d.date)
 
     if out.exists():
@@ -621,6 +819,7 @@ def build(root: Path, out: Path) -> list[Digest]:
     out.mkdir(parents=True)
     shutil.copyfile(css_src, out / "style.css")
     shutil.copyfile(css_src.parent / "vote.js", out / "vote.js")
+    shutil.copyfile(css_src.parent / "browse.js", out / "browse.js")
     (out / "settings.html").write_text(render_settings(), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
 
@@ -636,7 +835,27 @@ def build(root: Path, out: Path) -> list[Digest]:
         weeklies.append((p.stem, fn))
 
     newest_first = list(reversed(digests))
-    (out / "index.html").write_text(render_index(newest_first, weeklies), encoding="utf-8")
+
+    months: dict[str, list[Digest]] = {}
+    for d in newest_first:
+        months.setdefault(month_key(d.date), []).append(d)
+    keys = list(months)  # 新しい順
+    for i, key in enumerate(keys):
+        older = keys[i + 1] if i + 1 < len(keys) else None
+        newer = keys[i - 1] if i > 0 else None
+        (out / month_file(key)).write_text(render_month(key, months[key], older, newer), encoding="utf-8")
+
+    by_topic: dict[str, list[tuple[Digest, Item]]] = {}
+    for d in newest_first:
+        for it in d.items:
+            for t in it.topics:
+                by_topic.setdefault(t, []).append((d, it))
+    counts = topic_counts([it for d in digests for it in d.items])
+    for code, entries in by_topic.items():
+        (out / topic_file(code)).write_text(render_topic(code, entries, counts), encoding="utf-8")
+
+    (out / "index.html").write_text(render_index(newest_first, weeklies, list(months.items()), counts),
+                                     encoding="utf-8")
     return digests
 
 

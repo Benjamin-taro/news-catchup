@@ -57,6 +57,8 @@ Claude が `_system/news/questions.md` の問いと見立てを読み、候補�
 - `scripts/publish.sh`：`scripts/add_images.py` で Digest に OGP 画像を埋め込み、変更があれば commit・push する。
   launchd の `~/Library/LaunchAgents/com.yuki.news-publish.plist` から 1 日 5 回実行（ログ：`/tmp/news-publish.*.log`）。
 - push されると GitHub Actions（`.github/workflows/pages.yml`）が `scripts/build_site.py` でサイトを作り、Pages に公開する。
+- サイトの入口には月別と話題別の一覧がある。月別ページ（`month-YYYY-MM.html`）と話題ページ（`topic-<話題コード>.html`）は、
+  候補ログの `topic`・`topic2` で記事を分け、「👍 だけ」や話題のボタンで絞り込める（`site-src/browse.js`）。
 - 手動で公開：`launchctl kickstart gui/$(id -u)/com.yuki.news-publish`
 - ローカルでサイトを確認：`python3 scripts/build_site.py && open _site/index.html`
 
