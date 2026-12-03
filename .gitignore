@@ -8,3 +8,7 @@
 
 # GitHub Pages のビルド出力（scripts/build_site.py が生成）
 _site/
+
+# Python のバイトコード（import のたびに書き換わるので追跡しない）
+__pycache__/
+*.pyc
