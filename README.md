@@ -10,6 +10,7 @@ SWE のホットトピックを毎朝 15 件（本編 12 ＋ Explore 3）の要�
 | 集める | `curate.yml` の中で、今日の収集データがなければ `scripts/collect.sh` を実行（手動の取り直しは `collect.yml`） | Digest 作成の直前 | `inbox/matcha/YYYY-MM-DD.md` |
 | 絞る | `curate.yml` → `scripts/curate.sh daily`（Claude Code が `daily-curation.md` を実行）→ 画像埋め込み → Pages 公開 | 05:37〜13:37 の毎時に確認し、今日の Digest がなければ作る | `Digest/YYYY-MM-DD.md` |
 | 育てる | `curate.yml` → `scripts/curate.sh weekly`（`weekly-review.md`） | 日曜 20:07〜（毎時確認、未作成なら作る） | `Weekly/YYYY-Www.md`、`wiki/tech/` |
+| 朝の入口 | 日次処理が Digest と一緒に「今日の 2 本と問いへの一問」を書き、Claude の定期タスク「モーニングブリーフ」がそれを GitHub から読んで載せる | 08:20 | `_system/news/brief.md` |
 | 👍/👎 | サイトのボタン（`site-src/vote.js`）が GitHub の Digest を直接書き換える | いつでも | https://benjamin-taro.github.io/news-catchup/ |
 | Obsidian 同期 | Mac の launchd → `scripts/publish.sh`（pull と、Obsidian での 👍/👎 の push） | 8:30・10:00・13:00・19:00・23:00 | — |
 

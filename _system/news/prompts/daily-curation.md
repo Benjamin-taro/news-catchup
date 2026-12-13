@@ -186,6 +186,41 @@ selected: <本編＋Explore 枠の件数>
 {"title":"Top 10 AI coding tools - Example","url":"https://news.google.com/…","feed":"Google News","keyword":"AI coding","publisher":"Example","lang":"en","author":"","topic":"ai-work","topic2":"","entities":[],"terms":["コーディングエージェント"],"type":"promo","primary":false,"score":null,"status":"dropped","rank":null,"questions":[],"drop":"exclude"}
 ```
 
+## 5.7 モーニングブリーフ用の短い要約
+読み手は毎朝 08:20 に、別の定期タスク「モーニングブリーフ」でこのファイルを読む。Digest の全文を開かない日も多いので、ここが毎日の入口になる。
+`_system/news/brief.md` を毎回上書きで書く（前日の内容は残さない）。全体で 600 字以内。
+
+選び方：
+- **今日の 2 本**：本編から 2 本。1 本目は本編 1。2 本目は、§3 で問いを「揺らす」とした本編のうち点数がいちばん高いもの（本編 1 なら次点）。なければ「支持」とした本編、それもなければ本編 2。
+  見出しは 25 字以内に縮め、`一言で` を 60 字以内に縮めた 1 文を添える。問いに当たる記事は末尾に `（Q3 を揺らす）` のように書く。
+- **問いへの一問**：問いを 1 つ選び、読み手に 1 文で問いかける。選ぶ順は、(1) 2 本目が当たった問い、(2) 1 本目が当たった問い、
+  (3) `wiki/questions/Qn.md` で「揺らす記事」の数が「支持する記事」の数以上の問いのうち、揺らすがいちばん多いもの、(4) `_system/news/questions.md` の「更新」がいちばん古い問い。
+  `wiki/questions/Qn.md` の「## 揺らす記事」「## 支持する記事」の箇条書きの数を数えて添える。
+  問いかけは、`questions.md` の「見立て」から 30 字以内の一部をそのまま引き、「〜は今もそう思う？」の形にする。どの記事のどの事実が当たったかを 1 句添える。
+  読み手に作業を頼まない（「書いて」「直して」とは言わない）。
+- **先週の問い**（月曜だけ）：直近の `Weekly/YYYY-Www.md` の「## 問いの点検」から、揺らす記事があった問いを最大 3 つ、
+  「Q4：揺らす 2 ／ 支持 1。中国銀行の内製は土台がベンダー製」のように 1 行ずつ。月曜以外はこの見出しごと書かない。
+
+```markdown
+---
+date: YYYY-MM-DD
+digest: https://benjamin-taro.github.io/news-catchup/YYYY-MM-DD.html
+count: <本編＋Explore 枠の件数>
+---
+## 今日の 2 本
+- [<短い見出し>](https://benjamin-taro.github.io/news-catchup/YYYY-MM-DD.html#item-1)：<一言で（短縮）>
+- [<短い見出し>](https://benjamin-taro.github.io/news-catchup/YYYY-MM-DD.html#item-N)：<一言で（短縮）>（Q3 を揺らす）
+
+## 問いへの一問
+- Q3（揺らす 13 ／ 支持 15）：「<見立ての一部>」は今もそう思う？ ― <当たった記事と事実を 1 句>
+
+## 先週の問い
+- Q4：揺らす 2 ／ 支持 1。<1 句>
+```
+
+- §1 で入力がなく ⚠️ だけの Digest を書いた日は、front matter と「今日は収集データがありません」の 1 行だけを書く。
+- §0 で skip した日は書き換えない。
+
 ## 6. ログ
 `_system/news/runlog.md` の末尾に 1 行追記する：
 `YYYY-MM-DD | 入力 N 件 | 前処理後 M 件 | 採用 K 件 | 警告: …`
