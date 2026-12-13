@@ -442,6 +442,37 @@ def topic_file(code: str) -> str:
     return "topic-" + re.sub(r"[^A-Za-z0-9_-]", "_", code) + ".html"
 
 
+WEEK_NAME_RE = re.compile(r"^(\d{4})-W(\d{1,2})$")
+BARE_WEEK_RE = re.compile(r"(?<![0-9A-Za-z/_-])W(\d{1,2})(?![0-9A-Za-z（(])")
+
+
+def week_start(year: int, week: int) -> dt.date | None:
+    try:
+        return dt.date.fromisocalendar(year, week, 1)
+    except ValueError:
+        return None
+
+
+def week_span(start: dt.date) -> str:
+    """週の開始日（月曜）から '12/7〜12/13' を作る。"""
+    end = start + dt.timedelta(days=6)
+    return f"{start.month}/{start.day}〜{end.month}/{end.day}"
+
+
+def annotate_weeks(text: str, year: int, week: int) -> str:
+    """本文中の 'W47' に開始日を添えて 'W47（11/16〜）' にする。年は、その Weekly の週から近いほうに合わせる。"""
+    def repl(m: re.Match) -> str:
+        n = int(m.group(1))
+        y = year - 1 if n - week > 26 else year + 1 if week - n > 26 else year
+        s = week_start(y, n)
+        if not s:
+            return m.group(0)
+        if m.start() > 0 and text[m.start() - 1] in "（(":  # 「（W47）」は括弧を重ねず「（W47・11/16〜）」に
+            return f"{m.group(0)}・{s.month}/{s.day}〜"
+        return f"{m.group(0)}（{s.month}/{s.day}〜）"
+    return BARE_WEEK_RE.sub(repl, text)
+
+
 def hue_of(s: str) -> int:
     return int(hashlib.md5((s or "x").encode()).hexdigest()[:4], 16) % 360
 
@@ -737,7 +768,8 @@ def render_index(digests: list[Digest], weeklies: list[tuple[str, str]],
                         for c, n in counts)
         b.append(f'<section class="browse" id="topics"><h2>話題別</h2><div class="chips">{chips}</div></section>')
     if weeklies:
-        chips = "".join(f'<a class="chip" href="{esc(fn)}">{esc(name)}</a>' for name, fn in weeklies)
+        chips = "".join(f'<a class="chip" href="{esc(fn)}">{esc(weekly_chip(name))}<b>{esc(name.split("-")[-1])}</b></a>'
+                        for name, fn in weeklies)
         b.append(f'<section class="weekly-list"><h2>Weekly</h2><div class="chips">{chips}</div></section>')
     recent = digests[:RECENT_DAYS]
     if recent:
@@ -752,6 +784,13 @@ def render_index(digests: list[Digest], weeklies: list[tuple[str, str]],
     return page(SITE_TITLE, "\n".join(b), "毎朝のテックニュースダイジェスト")
 
 
+def weekly_chip(name: str) -> str:
+    """一覧のボタンの文字。'2026-W50' → '12/7〜12/13'（形が違えばそのまま）。"""
+    m = WEEK_NAME_RE.match(name)
+    start = week_start(int(m.group(1)), int(m.group(2))) if m else None
+    return week_span(start) if start else name
+
+
 def render_weekly(name: str, path: Path) -> str:
     meta, body = parse_frontmatter(path.read_text(encoding="utf-8").replace("\r\n", "\n"))
     lines = body.split("\n")
@@ -762,8 +801,17 @@ def render_weekly(name: str, path: Path) -> str:
             title = strip_inline(m.group(1))
             lines = lines[:i] + lines[i + 1:]
             break
+    eyebrow = "Weekly"
+    wm = WEEK_NAME_RE.match(name)
+    start = week_start(int(wm.group(1)), int(wm.group(2))) if wm else None
+    if start:
+        # 週番号だけでは日付が分からないので、見出しは期間で出し、本文の「W47」にも開始日を添える
+        eyebrow = f"Weekly · {esc(name)}"
+        if title in (name, f"Weekly {name}"):
+            title = f"Weekly {start.year}年 {week_span(start)}"
+        lines = [annotate_weeks(ln, int(wm.group(1)), int(wm.group(2))) for ln in lines]
     content = (f'<nav class="day-nav"><a class="nav-home" href="index.html">一覧</a></nav>'
-               f'<section class="hero"><p class="eyebrow">Weekly</p><h1>{esc(title)}</h1></section>'
+               f'<section class="hero"><p class="eyebrow">{eyebrow}</p><h1>{esc(title)}</h1></section>'
                f'<article class="prose">{render_markdown(lines)}</article>')
     return page(f"{title} | {SITE_TITLE}", content)
 
