@@ -1,11 +1,11 @@
 ---
-date: 2026-12-15
-digest: https://benjamin-taro.github.io/news-catchup/2026-12-15.html
+date: 2026-12-16
+digest: https://benjamin-taro.github.io/news-catchup/2026-12-16.html
 count: 15
 ---
 ## 今日の 2 本
-- [Go が LLM 時代の貢献方針を公表](https://benjamin-taro.github.io/news-catchup/2026-12-15.html#item-1)：Go への貢献は前年同期の 2 倍超になり、責任は AI でなく人が負うと明記した。（Q1 を支持）
-- [Oxide の技術レビュー方針](https://benjamin-taro.github.io/news-catchup/2026-12-15.html#item-2)：LLM で検証は手が届くが、実装と検証に同じ誤解が入ると形だけになると書いた。（Q1 を支持）
+- [ループ設計の 9 原則](https://benjamin-taro.github.io/news-catchup/2026-12-16.html#item-1)：1 日 100 PR を回すチームが、自動マージ率と停止条件を数字で示し、指示の書き換えも別のループに任せた。（Q1 を揺らす）
+- [暗黙知を AI の叩き台から取り出す](https://benjamin-taro.github.io/news-catchup/2026-12-16.html#item-5)：ベテランの「違う」から心得を作り、通る案が 54% → 71%に。ただし架空データ。（Q1 を揺らす）
 
 ## 問いへの一問
-- Q1（揺らす 28 ／ 支持 72）：「実際にコードを書くスキルっていうものは消滅する」は今もそう思う？ ― Oxide は、LLM で検証が楽になっても、人が読んで理解する責任は残すと定めた。
+- Q1（揺らす 28 ／ 支持 72）：「実際にコードを書くスキルっていうものは消滅する」は今もそう思う？ ― GENDA の記事は、ベテランの判断（取引先ごとの作法）まで AI の叩き台への反応から写し取れるとした。
