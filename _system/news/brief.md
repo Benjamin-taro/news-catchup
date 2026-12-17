@@ -1,11 +1,11 @@
 ---
-date: 2026-12-16
-digest: https://benjamin-taro.github.io/news-catchup/2026-12-16.html
+date: 2026-12-17
+digest: https://benjamin-taro.github.io/news-catchup/2026-12-17.html
 count: 15
 ---
 ## 今日の 2 本
-- [ループ設計の 9 原則](https://benjamin-taro.github.io/news-catchup/2026-12-16.html#item-1)：1 日 100 PR を回すチームが、自動マージ率と停止条件を数字で示し、指示の書き換えも別のループに任せた。（Q1 を揺らす）
-- [暗黙知を AI の叩き台から取り出す](https://benjamin-taro.github.io/news-catchup/2026-12-16.html#item-5)：ベテランの「違う」から心得を作り、通る案が 54% → 71%に。ただし架空データ。（Q1 を揺らす）
+- [Uber のスキル評価](https://benjamin-taro.github.io/news-catchup/2026-12-17.html#item-1)：月 100 万回超のエージェント用スキルを、あり／なし比較と校正した LLM 審査員で測る。（Q1 を揺らす）
+- [Issue から約 3 分で自動マージ](https://benjamin-taro.github.io/news-catchup/2026-12-17.html#item-2)：合否は完了条件とテストの終了コードで決め、人は条件の承認だけ残す。（Q1 を揺らす）
 
 ## 問いへの一問
-- Q1（揺らす 28 ／ 支持 72）：「実際にコードを書くスキルっていうものは消滅する」は今もそう思う？ ― GENDA の記事は、ベテランの判断（取引先ごとの作法）まで AI の叩き台への反応から写し取れるとした。
+- Q1（揺らす 28 ／ 支持 72）：「もっと大局観で見れる人」は今もそう思う？ ― Uber はレビュー・評価を機械側に寄せ、人には基準づくりと校正が残った。
