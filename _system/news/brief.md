@@ -1,11 +1,11 @@
 ---
-date: 2026-12-17
-digest: https://benjamin-taro.github.io/news-catchup/2026-12-17.html
+date: 2026-12-18
+digest: https://benjamin-taro.github.io/news-catchup/2026-12-18.html
 count: 15
 ---
 ## 今日の 2 本
-- [Uber のスキル評価](https://benjamin-taro.github.io/news-catchup/2026-12-17.html#item-1)：月 100 万回超のエージェント用スキルを、あり／なし比較と校正した LLM 審査員で測る。（Q1 を揺らす）
-- [Issue から約 3 分で自動マージ](https://benjamin-taro.github.io/news-catchup/2026-12-17.html#item-2)：合否は完了条件とテストの終了コードで決め、人は条件の承認だけ残す。（Q1 を揺らす）
+- [Rabobank が住宅ローン業務を Cognizant に委託](https://benjamin-taro.github.io/news-catchup/2026-12-18.html#item-1)：住宅ローンの中・後方業務を 10 年委託し、一部の行員も移る（Q4 を揺らす）
+- [「AI 時代でも学び続ける」](https://benjamin-taro.github.io/news-catchup/2026-12-18.html#item-4)：知識が土台にあるから、AI の答えを判断して直せるという論（Q1 を支持）
 
 ## 問いへの一問
-- Q1（揺らす 28 ／ 支持 72）：「もっと大局観で見れる人」は今もそう思う？ ― Uber はレビュー・評価を機械側に寄せ、人には基準づくりと校正が残った。
+- Q1（揺らす 28 ／ 支持 72）：「経験がものをいうみたいなところが人間の手でしかできない」は今もそう思う？ ― note の記事が、知識があるから AI の提案を判断できると書いた
