@@ -1,11 +1,11 @@
 ---
-date: 2026-12-18
-digest: https://benjamin-taro.github.io/news-catchup/2026-12-18.html
+date: 2026-12-19
+digest: https://benjamin-taro.github.io/news-catchup/2026-12-19.html
 count: 15
 ---
 ## 今日の 2 本
-- [Rabobank が住宅ローン業務を Cognizant に委託](https://benjamin-taro.github.io/news-catchup/2026-12-18.html#item-1)：住宅ローンの中・後方業務を 10 年委託し、一部の行員も移る（Q4 を揺らす）
-- [「AI 時代でも学び続ける」](https://benjamin-taro.github.io/news-catchup/2026-12-18.html#item-4)：知識が土台にあるから、AI の答えを判断して直せるという論（Q1 を支持）
+- [Anthropic の検証済み言語 Rattle](https://benjamin-taro.github.io/news-catchup/2026-12-19.html#item-1)：検証済みパーサーのバグ 3 件は、証明されない「仕様」の側にあった（Q1 を支持）
+- [非エンジニアが API を 11 本、利用者は 0 人](https://benjamin-taro.github.io/news-catchup/2026-12-19.html#item-5)：Claude Code で作れても、すぐ作れるものは価値になりにくい（Q3 を揺らす）
 
 ## 問いへの一問
-- Q1（揺らす 28 ／ 支持 72）：「経験がものをいうみたいなところが人間の手でしかできない」は今もそう思う？ ― note の記事が、知識があるから AI の提案を判断できると書いた
+- Q3（揺らす 13 ／ 支持 15）：「コードを書くだけの人は絶対に消滅」は今もそう思う？ ― 非エンジニアが Claude Code で API を 11 本作ったが、外部利用者は 0 人だった
