@@ -30,7 +30,6 @@ feeds:
   - https://github.com/anthropics/claude-code/releases.atom 3
   - https://zenn.dev/topics/claudecode/feed 5
   - https://zenn.dev/ojisan_ai_lab/feed 3   # 書き手 2026-W46 ojisan_ai_lab
-  - https://zenn.dev/acerola_jp/feed 3   # 書き手 2026-W46 acerola_jp
   - https://zenn.dev/triplethree/feed 3   # 書き手 2026-W47 triplethree
   - https://zenn.dev/mugen_web/feed 3   # 書き手 2026-W47 mugen_web
   # --- X（旧 Twitter）の話題の投稿：Google News の site:x.com 検索、直近 2 日 ---
@@ -43,7 +42,6 @@ feeds:
   - https://news.google.com/rss/search?q=%22regtech%22%20when%3A3d&hl=en-US&gl=US&ceid=US:en 3
   - https://news.google.com/rss/search?q=%22Claude%20Code%22%20when%3A3d&hl=en-US&gl=US&ceid=US:en 3   # 2026-10-11 読み手が追加（Claude / Claude Code）
   - https://news.google.com/rss/search?q=%22coding%20agents%22%20when%3A3d&hl=en-US&gl=US&ceid=US:en 4
-  - https://news.google.com/rss/search?q=%22AI%20formal%20verification%22%20when%3A3d&hl=en-US&gl=US&ceid=US:en 4   # 試用 2026-W48
   - https://news.google.com/rss/search?q=%22AI%20agent%20permissions%22%20when%3A3d&hl=en-US&gl=US&ceid=US:en 4   # 試用 2026-W49
   - https://news.google.com/rss/search?q=%22Japan%20robotaxi%22%20when%3A3d&hl=en-US&gl=US&ceid=US:en 4   # 試用 2026-W50
   # 日本語の検索（hl=ja）。週次レビューの自動入れ替えの対象外（手で管理する）
