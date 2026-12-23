@@ -1,11 +1,11 @@
 ---
-date: 2026-12-22
-digest: https://benjamin-taro.github.io/news-catchup/2026-12-22.html
+date: 2026-12-23
+digest: https://benjamin-taro.github.io/news-catchup/2026-12-23.html
 count: 15
 ---
 ## 今日の 2 本
-- [Claude Opus 5.6・Sonnet 5.6 公開](https://benjamin-taro.github.io/news-catchup/2026-12-22.html#item-1)：性能を上げ、暗号や事前学習研究などは旧モデルに回す。
-- [食べログの自動開発 9 か月](https://benjamin-taro.github.io/news-catchup/2026-12-22.html#item-4)：AI が指摘を仕分け、人が見る量は約 3 分の 1 に（Q1 を揺らす）
+- [作るほうが計画より速い時代](https://benjamin-taro.github.io/news-catchup/2026-12-23.html#item-1)：Claude Code の生みの親が「ソフトウェア・シンギュラリティ」を論じた。（Q3 を支持）
+- [Larson：速さより判断力](https://benjamin-taro.github.io/news-catchup/2026-12-23.html#item-3)：AI 時代の若手の評価を、足並み・判断・規模の 3 軸で考える。（Q1 を支持）
 
 ## 問いへの一問
-- Q1（揺らす 33 ／ 支持 83）：「人間が扱いやすいようにリファクタリングしたりレビューしたり」は今もそう思う？ ― 食べログはレビュー指摘の仕分けを AI に移した
+- Q1（揺らす 33 ／ 支持 83）：「元々の設計スタートを構想したりするような人間」は今もそう思う？ ― Larson は評価の軸に速さでなく判断力を置いた
