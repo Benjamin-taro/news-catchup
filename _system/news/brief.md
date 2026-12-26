@@ -1,11 +1,11 @@
 ---
-date: 2026-12-25
-digest: https://benjamin-taro.github.io/news-catchup/2026-12-25.html
+date: 2026-12-26
+digest: https://benjamin-taro.github.io/news-catchup/2026-12-26.html
 count: 15
 ---
 ## 今日の 2 本
-- [mold 作者のレビュー論](https://benjamin-taro.github.io/news-catchup/2026-12-25.html#item-1)：エージェントで Rust に書き直し、丁寧なレビューの意味は薄れると主張。（Q1 を揺らす）
-- [3 役の AI で自動マージ](https://benjamin-taro.github.io/news-catchup/2026-12-25.html#item-2)：グロービス CTO が、人の確認なしでマージする仕組みを公開。（Q1 を揺らす）
+- [解析の仕事は AI に](https://benjamin-taro.github.io/news-catchup/2026-12-26.html#item-1)：マルウェア解析者が、解析そのものは想定より早く自動化されたと記録。（Q1 を揺らす）
+- [レビューも AI の水位下](https://benjamin-taro.github.io/news-catchup/2026-12-26.html#item-2)：コーディングから設計の一部まで自動化できる側だとする覚書。（Q1 を揺らす）
 
 ## 問いへの一問
-- Q1（揺らす 33 ／ 支持 83）：「リファクタリングしたりレビューしたり」は今もそう思う？ ― グロービスでは AI レビュー 3 役の承認で人を介さずマージする
+- Q1（揺らす 33 ／ 支持 83）：「経験がものをいうみたいなところ」は今もそう思う？ ― 覚書は、コードレビューや固まった要件の設計まで自動化できる側に置く
