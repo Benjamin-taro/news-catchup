@@ -1,11 +1,11 @@
 ---
-date: 2026-12-26
-digest: https://benjamin-taro.github.io/news-catchup/2026-12-26.html
+date: 2026-12-27
+digest: https://benjamin-taro.github.io/news-catchup/2026-12-27.html
 count: 15
 ---
 ## 今日の 2 本
-- [解析の仕事は AI に](https://benjamin-taro.github.io/news-catchup/2026-12-26.html#item-1)：マルウェア解析者が、解析そのものは想定より早く自動化されたと記録。（Q1 を揺らす）
-- [レビューも AI の水位下](https://benjamin-taro.github.io/news-catchup/2026-12-26.html#item-2)：コーディングから設計の一部まで自動化できる側だとする覚書。（Q1 を揺らす）
+- [コードを読むな論に異議](https://benjamin-taro.github.io/news-catchup/2026-12-27.html#item-1)：LLM で 99% 書く人が読む必要を主張し、大きな議論になった。（Q1 を支持）
+- [QA は組織を育てる役へ](https://benjamin-taro.github.io/news-catchup/2026-12-27.html#item-2)：freee の QA が、開発者もテストを担う体制への転換を示した。（Q1 を支持）
 
 ## 問いへの一問
-- Q1（揺らす 33 ／ 支持 83）：「経験がものをいうみたいなところ」は今もそう思う？ ― 覚書は、コードレビューや固まった要件の設計まで自動化できる側に置く
+- Q1（揺らす 33 ／ 支持 83）：「設計スタートを構想したり」は今もそう思う？ ― freee は要求・仕様段階の品質づくりを QA の専門領域に挙げた
