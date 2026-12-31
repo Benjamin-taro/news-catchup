@@ -1,11 +1,11 @@
 ---
-date: 2026-12-30
-digest: https://benjamin-taro.github.io/news-catchup/2026-12-30.html
+date: 2026-12-31
+digest: https://benjamin-taro.github.io/news-catchup/2026-12-31.html
 count: 15
 ---
 ## 今日の 2 本
-- [Gemini 4 のコードが流出](https://benjamin-taro.github.io/news-catchup/2026-12-30.html#item-1)：テスト環境への不正アクセスで 2 モデルのコードが持ち出された。
-- [2 行で始めた 24 時間開発](https://benjamin-taro.github.io/news-catchup/2026-12-30.html#item-5)：直せる内部設計は AI に任せ、人を流れから外した。（Q1 を揺らす）
+- [SpaceX が Claude で Grok 訓練](https://benjamin-taro.github.io/news-catchup/2026-12-31.html#item-1)：1 年以上 Claude を使っていたと NYT が報じた。
+- [2026 年の開発の現在地](https://benjamin-taro.github.io/news-catchup/2026-12-31.html#item-2)：人は満たすべき性質を定義し、確認は仕組みにする。（Q1 を支持）
 
 ## 問いへの一問
-- Q1（揺らす 40 ／ 支持 93）：「元々の設計スタートを構想したりするような人間」は今もそう思う？ ― 後で直せる内部設計の判断は AI に任せた例が出た
+- Q1（揺らす 40 ／ 支持 93）：「経験がものをいうみたいなところが人間の手でしかできない」は今もそう思う？ ― 何を満たすべきかの定義が人に残るという整理が出た
